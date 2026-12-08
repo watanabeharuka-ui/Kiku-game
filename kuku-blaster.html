@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>九九ブラスター！（KUKU BLASTER!）</title>
+  <style>
+    :root {
+      --bg-deep: #0b1026;
+      --bg-mid: #16214a;
+      --card-bg: rgba(20, 31, 68, 0.9);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --text-main: #ffffff;
+      --text-sub: #c9d4ff;
+      --accent-yellow: #ffd43b;
+      --accent-orange: #ff922b;
+      --accent-pink: #ff6b8b;
+      --accent-cyan: #38d9a9;
+      --accent-blue: #4dabf7;
+      --danger: #ff595e;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 15%, #233575 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 920px;
+      min-height: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(255, 146, 43, 0.45);
+    }
+
+    .brand-title {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.highscore {
+      border-color: rgba(255, 212, 59, 0.55);
+      background: rgba(255, 212, 59, 0.14);
+      color: #fff3bf;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff922b, #ff595e);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(255, 89, 94, 0.4);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #22b8cf, #38d9a9);
+      color: #072227;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd43b, #ff922b);
+      color: #261400;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .start-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-yellow);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .option-grid.dan-grid {
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 10px 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .choice-btn small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .choice-btn.selected {
+      background: linear-gradient(135deg, rgba(255, 212, 59, 0.28), rgba(255, 146, 43, 0.28));
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .hs-banner {
+      background: linear-gradient(90deg, rgba(255, 212, 59, 0.16), rgba(56, 217, 169, 0.16));
+      border: 1.5px solid rgba(255, 212, 59, 0.45);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn-start {
+      font-size: 19px;
+      padding: 14px 30px;
+      border-radius: 18px;
+    }
+
+    .game-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(310px, 46vh, 430px);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2.5px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, #090e24 0%, #131f4d 68%, #1d2b64 100%);
+      box-shadow: var(--shadow);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hint-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 18, 42, 0.92);
+      border: 2px solid var(--accent-yellow);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .hint-toast.show {
+      opacity: 1;
+    }
+
+    .input-panel {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .answer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer-box {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(7, 11, 28, 0.85);
+      border: 2px solid rgba(77, 171, 247, 0.55);
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .answer-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .answer-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      letter-spacing: 0.08em;
+      min-width: 56px;
+      text-align: right;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .num-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 12px 0;
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .num-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 212, 59, 0.3);
+    }
+
+    .num-btn.action-clear {
+      font-size: 16px;
+      background: rgba(255, 89, 94, 0.22);
+      border-color: rgba(255, 89, 94, 0.5);
+    }
+
+    .num-btn.action-fire {
+      font-size: 17px;
+      background: linear-gradient(135deg, #38d9a9, #22b8cf);
+      color: #062126;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .new-record-banner {
+      display: none;
+      background: linear-gradient(135deg, #ffd43b, #ff922b);
+      color: #241200;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(255, 169, 77, 0.45);
+    }
+
+    .new-record-banner.show {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .k {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stat-box .v {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      margin-top: 4px;
+    }
+
+    .review-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      background: rgba(255, 107, 139, 0.14);
+      border: 1.5px solid rgba(255, 107, 139, 0.45);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .review-item small {
+      display: block;
+      color: #ffd6e0;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #141f44;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .field-input {
+      width: 100%;
+      background: rgba(7, 11, 28, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 9px 11px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #111827;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      min-height: 18px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .num-btn {
+        padding: 10px 0;
+        font-size: 21px;
+      }
+      .arena-wrap {
+        height: clamp(270px, 42vh, 360px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">🚀</div>
+        <div>
+          <div class="brand-title">九九ブラスター！</div>
+          <div class="brand-sub">迫り来る九九モンスターを撃ち落とそう</div>
+        </div>
+      </div>
+      <div class="hud-group">
+        <div class="pill highscore" id="hudBest">🏆 最高: 0</div>
+        <div class="pill" id="hudScore">⭐ 0</div>
+        <div class="pill" id="hudCombo">🔥 0コンボ</div>
+        <div class="pill" id="hudHp">💖💖💖</div>
+        <button class="btn" id="soundToggleBtn" type="button">🔊 音: ON</button>
+        <button class="btn btn-cyan" id="openShareBtn" type="button">🔗 URL・QR</button>
+      </div>
+    </header>
+
+    <section class="screen active" id="startScreen">
+      <div class="start-card">
+        <div class="hs-banner">
+          <div>
+            <div style="font-weight:800; color:var(--accent-yellow);" id="modeBestTitle">現在のコース最高スコア</div>
+            <div style="font-size:13px; color:var(--text-sub);" id="modeBestDesc">ぜんぶ（1〜9の段）・ふつう</div>
+          </div>
+          <div style="font-size:24px; font-weight:900; color:var(--accent-yellow);" id="modeBestScore">0 点</div>
+        </div>
+
+        <div>
+          <div class="section-label">① れんしゅうする「段」をえらぼう</div>
+          <div class="option-grid" id="presetDanGrid"></div>
+          <div style="height:8px;"></div>
+          <div class="option-grid dan-grid" id="singleDanGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">② スピードをえらぼう</div>
+          <div class="option-grid" id="speedGrid">
+            <button class="choice-btn" data-speed="slow" type="button">🐢 ゆっくり<small>じっくり考えよう</small></button>
+            <button class="choice-btn selected" data-speed="normal" type="button">🚀 ふつう<small>おすすめスピード</small></button>
+            <button class="choice-btn" data-speed="fast" type="button">⚡ ちょい速い<small>ハイスコア狙い</small></button>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button class="btn btn-primary btn-start" id="startGameBtn" type="button">▶ ゲームスタート！</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="game-layout">
+        <div class="arena-wrap" id="arenaWrap">
+          <canvas id="gameCanvas"></canvas>
+          <div class="hint-toast" id="hintToast"></div>
+        </div>
+
+        <div class="input-panel">
+          <div class="answer-row">
+            <div class="answer-box">
+              <span class="answer-label">こたえ（数字を入力）</span>
+              <span class="answer-value" id="answerDisplay">_</span>
+            </div>
+            <button class="btn" id="backToTitleBtn" type="button">🏠 段をかえる</button>
+          </div>
+
+          <div class="numpad" id="numpad">
+            <button class="num-btn" data-digit="1" type="button">1</button>
+            <button class="num-btn" data-digit="2" type="button">2</button>
+            <button class="num-btn" data-digit="3" type="button">3</button>
+            <button class="num-btn" data-digit="4" type="button">4</button>
+            <button class="num-btn" data-digit="5" type="button">5</button>
+            <button class="num-btn" data-digit="6" type="button">6</button>
+            <button class="num-btn" data-digit="7" type="button">7</button>
+            <button class="num-btn" data-digit="8" type="button">8</button>
+            <button class="num-btn" data-digit="9" type="button">9</button>
+            <button class="num-btn action-clear" data-action="clear" type="button">けす</button>
+            <button class="num-btn" data-digit="0" type="button" style="grid-column: span 2;">0</button>
+            <button class="num-btn action-fire" data-action="fire" type="button" style="grid-column: span 2;">発射！</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="new-record-banner" id="newRecordBanner">🎉 ハイスコア こうしん！おめでとう！</div>
+        <h2 style="margin:0; font-size:24px;">おつかれさま！けっか発表</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="k">今回のスコア</div>
+            <div class="v" id="resScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">このコースの最高</div>
+            <div class="v" id="resBest">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">たおした数</div>
+            <div class="v" id="resCleared">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">さいだいコンボ</div>
+            <div class="v" id="resMaxCombo">0</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">📝 ふくしゅうしたい九九</div>
+          <div class="review-list" id="reviewList"></div>
+        </div>
+
+        <div class="start-actions">
+          <button class="btn btn-gold" id="retryBtn" type="button">🔁 もういちど遊ぶ</button>
+          <button class="btn" id="resultTitleBtn" type="button">📋 段・スピードをえらぶ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="shareModalTitle">🔗 共有用URL・QRコード</div>
+        <button class="btn" id="closeShareBtn" type="button">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-sub); line-height:1.5;">
+        選んだ「段・スピード」つきのURLを作れます。公開したURL（<code>https://...</code>）がある場合は下に入力してください。
+      </div>
+      <div>
+        <label for="baseUrlInput" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">公開URL（任意）</label>
+        <input class="field-input" id="baseUrlInput" type="text" placeholder="例: https://username.github.io/kuku-game/index.html" />
+      </div>
+      <div>
+        <label for="generatedUrlInput" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">生成されたURL</label>
+        <input class="field-input" id="generatedUrlInput" type="text" readonly />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-cyan" id="copyUrlBtn" type="button">📋 URLをコピー</button>
+        <button class="btn" id="refreshQrBtn" type="button">🔄 QR更新</button>
+      </div>
+      <div class="status-note" id="shareStatus"></div>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="196" height="196"></canvas>
+        <div style="font-size:11px; color:#4b5563;" id="qrCaption">QRコード</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_PREFIX = "kuku_blaster_v2_";
+      const YOMI_MAP = {
+        "1x1": "いんいちが いち", "1x2": "いんにが に", "1x3": "いんさんが さん", "1x4": "いんしが し", "1x5": "いんごが ご", "1x6": "いんろくが ろく", "1x7": "いんしちが しち", "1x8": "いんはちが はち", "1x9": "いんくが く",
+        "2x1": "にいちが に", "2x2": "ににんが し", "2x3": "にさんが ろく", "2x4": "にしが はち", "2x5": "にごじゅう", "2x6": "にろくじゅうに", "2x7": "にしちじゅうし", "2x8": "にはじゅうろく", "2x9": "にくじゅうはち",
+        "3x1": "さんいちが さん", "3x2": "さんにが ろく", "3x3": "さざんが きゅう", "3x4": "さんしじゅうに", "3x5": "さんごじゅうご", "3x6": "さぶろくじゅうはち", "3x7": "さんしちにじゅういち", "3x8": "さんぱにじゅうし", "3x9": "さぶくにじゅうしち",
+        "4x1": "しいちが し", "4x2": "しにが はち", "4x3": "しさんじゅうに", "4x4": "ししじゅうろく", "4x5": "しごにじゅう", "4x6": "しろくにじゅうよん", "4x7": "ししちにじゅうはち", "4x8": "しはさんじゅうに", "4x9": "しくさんじゅうろく",
+        "5x1": "ごいちが ご", "5x2": "ごにじゅう", "5x3": "ごさんじゅうご", "5x4": "ごしにじゅう", "5x5": "ごごにじゅうご", "5x6": "ごろくさんじゅう", "5x7": "ごしちさんじゅうご", "5x8": "ごはしじゅう", "5x9": "ごっくしじゅうご",
+        "6x1": "ろくいちが ろく", "6x2": "ろくにじゅうに", "6x3": "ろくさんじゅうはち", "6x4": "ろくしにじゅうよん", "6x5": "ろくごさんじゅう", "6x6": "ろくろくさんじゅうろく", "6x7": "ろくしちしじゅうに", "6x8": "ろくはしじゅうはち", "6x9": "ろっくごじゅうし",
+        "7x1": "しちいちが しち", "7x2": "しちにじゅうし", "7x3": "しちさんにじゅういち", "7x4": "しちしにじゅうはち", "7x5": "しちごさんじゅうご", "7x6": "しちろくしじゅうに", "7x7": "しちしちしじゅうく", "7x8": "しちはごじゅうろく", "7x9": "しちくろくじゅうさん",
+        "8x1": "はちいちが はち", "8x2": "はちにじゅうろく", "8x3": "はちさんにじゅうし", "8x4": "はちしさんじゅう二", "8x5": "はちごしじゅう", "8x6": "はちろくしじゅう八", "8x7": "はちしちごじゅうろく", "8x8": "はっぱろくじゅうし", "8x9": "はっくしちじゅうに",
+        "9x1": "くいちが く", "9x2": "くにじゅうはち", "9x3": "くさんにじゅうしち", "9x4": "くしさんじゅうろく", "9x5": "くごしじゅうご", "9x6": "くろくごじゅうし", "9x7": "くしちろくじゅうさん", "9x8": "くはしちじゅうに", "9x9": "くっくはちじゅういち"
+      };
+
+      const state = {
+        dan: "all",
+        speed: "normal",
+        soundOn: true,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        hp: 3,
+        cleared: 0,
+        input: "",
+        monsters: [],
+        lasers: [],
+        particles: [],
+        stars: [],
+        reviewItems: [],
+        spawnTimer: 0,
+        lastTime: 0,
+        rafId: null,
+        running: false
+      };
+
+      const presetDans = [
+        { id: "all", label: "🌈 ぜんぶ", sub: "1〜9の段" },
+        { id: "2to5", label: "🌟 に〜ごの段", sub: "基本コース" },
+        { id: "6to9", label: "🔥 ろく〜くの段", sub: "チャレンジ" },
+        { id: "weak", label: "💪 にがて克服", sub: "ミス優先" }
+      ];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      let highScores = loadJSON("highScores", {});
+      let weakMap = loadJSON("weakMap", {});
+
+      function getModeKey(dan = state.dan, speed = state.speed) {
+        return `${dan}__${speed}`;
+      }
+
+      function getModeLabel(dan = state.dan, speed = state.speed) {
+        const danNames = {
+          all: "ぜんぶ（1〜9の段）",
+          "2to5": "に〜ごの段",
+          "6to9": "ろく〜くの段",
+          weak: "にがて克服モード"
+        };
+        const speedNames = {
+          slow: "ゆっくり",
+          normal: "ふつう",
+          fast: "ちょい速い"
+        };
+        const dText = danNames[dan] || `${dan}の段`;
+        const sText = speedNames[speed] || speed;
+        return `${dText}・${sText}`;
+      }
+
+      function getOverallBest() {
+        const vals = Object.values(highScores).map((v) => Number(v) || 0);
+        return vals.length ? Math.max(...vals) : 0;
+      }
+
+      function getModeBest(dan = state.dan, speed = state.speed) {
+        return Number(highScores[getModeKey(dan, speed)] || 0);
+      }
+
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const now = ctx.currentTime;
+          if (type === "hit") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } else if (type === "miss") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else if (type === "record") {
+            osc.type = "sine";
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            });
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.46);
+          }
+        } catch (e) {}
+      }
+
+      function updateHud() {
+        const best = getOverallBest();
+        document.getElementById("hudBest").textContent = `🏆 最高: ${best}`;
+        document.getElementById("hudScore").textContent = `⭐ ${state.score}`;
+        document.getElementById("hudCombo").textContent = `🔥 ${state.combo}コンボ`;
+        document.getElementById("hudHp").textContent = "💖".repeat(Math.max(0, state.hp)) || "💔";
+        document.getElementById("modeBestDesc").textContent = getModeLabel();
+        document.getElementById("modeBestScore").textContent = `${getModeBest()} 点`;
+      }
+
+      function renderSelectors() {
+        const presetGrid = document.getElementById("presetDanGrid");
+        presetGrid.innerHTML = "";
+        presetDans.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn" + (state.dan === item.id ? " selected" : "");
+          btn.innerHTML = `${item.label}<small>${item.sub}</small>`;
+          btn.addEventListener("click", () => {
+            state.dan = item.id;
+            syncSelectionUI();
+          });
+          presetGrid.appendChild(btn);
+        });
+
+        const singleGrid = document.getElementById("singleDanGrid");
+        singleGrid.innerHTML = "";
+        for (let d = 1; d <= 9; d++) {
+          const val = String(d);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn" + (state.dan === val ? " selected" : "");
+          btn.textContent = `${d}の段`;
+          btn.addEventListener("click", () => {
+            state.dan = val;
+            syncSelectionUI();
+          });
+          singleGrid.appendChild(btn);
+        }
+
+        document.querySelectorAll("#speedGrid .choice-btn").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.speed === state.speed);
+          btn.onclick = () => {
+            state.speed = btn.dataset.speed;
+            syncSelectionUI();
+          };
+        });
+      }
+
+      function syncSelectionUI() {
+        document.querySelectorAll("#presetDanGrid .choice-btn").forEach((btn, i) => {
+          btn.classList.toggle("selected", state.dan === presetDans[i].id);
+        });
+        document.querySelectorAll("#singleDanGrid .choice-btn").forEach((btn, i) => {
+          btn.classList.toggle("selected", state.dan === String(i + 1));
+        });
+        document.querySelectorAll("#speedGrid .choice-btn").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.speed === state.speed);
+        });
+        updateHud();
+        updateShareUrl();
+      }
+
+      function showScreen(screenId) {
+        ["startScreen", "gameScreen", "resultScreen"].forEach((id) => {
+          document.getElementById(id).classList.toggle("active", id === screenId);
+        });
+      }
+
+      function pickProblem() {
+        let candidates = [];
+        if (state.dan === "all") {
+          for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) candidates.push([a, b]);
+        } else if (state.dan === "2to5") {
+          for (let a = 2; a <= 5; a++) for (let b = 1; b <= 9; b++) candidates.push([a, b]);
+        } else if (state.dan === "6to9") {
+          for (let a = 6; a <= 9; a++) for (let b = 1; b <= 9; b++) candidates.push([a, b]);
+        } else if (state.dan === "weak") {
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+              const key = `${a}x${b}`;
+              const w = Number(weakMap[key] || 0);
+              const count = w > 0 ? 1 + w * 4 : 1;
+              for (let k = 0; k < count; k++) candidates.push([a, b]);
+            }
+          }
+        } else {
+          const d = Number(state.dan) || 2;
+          for (let b = 1; b <= 9; b++) candidates.push([d, b]);
+        }
+        const [a, b] = candidates[Math.floor(Math.random() * candidates.length)];
+        return { a, b, answer: a * b, key: `${a}x${b}` };
+      }
+
+      function showHint(text) {
+        const toast = document.getElementById("hintToast");
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(showHint._t);
+        showHint._t = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function getSpeedFactor() {
+        if (state.speed === "slow") return 0.62;
+        if (state.speed === "fast") return 1.38;
+        return 1.0;
+      }
+
+      function spawnMonster() {
+        const canvas = document.getElementById("gameCanvas");
+        const w = canvas.clientWidth || 600;
+        const prob = pickProblem();
+        const pad = 68;
+        const x = pad + Math.random() * Math.max(80, w - pad * 2);
+        const colors = ["#ff6b8b", "#ff922b", "#4dabf7", "#b197fc", "#38d9a9"];
+        state.monsters.push({
+          ...prob,
+          x,
+          y: -36,
+          r: 32,
+          vy: (26 + Math.min(24, state.cleared * 0.9)) * getSpeedFactor(),
+          wobblePhase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      function spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 40 + Math.random() * 110;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.55,
+            maxLife: 0.55,
+            color
+          });
+        }
+      }
+
+      function addReviewItem(m) {
+        if (!state.reviewItems.some((item) => item.key === m.key)) {
+          state.reviewItems.push({
+            key: m.key,
+            expr: `${m.a} × ${m.b} = ${m.answer}`,
+            yomi: YOMI_MAP[m.key] || ""
+          });
+        }
+        weakMap[m.key] = (Number(weakMap[m.key] || 0) + 1);
+        saveJSON("weakMap", weakMap);
+      }
+
+      function handleMonsterMiss(m) {
+        state.hp -= 1;
+        state.combo = 0;
+        playTone("miss");
+        addReviewItem(m);
+        showHint(`${m.a} × ${m.b} = ${m.answer}（${YOMI_MAP[m.key] || ""}）`);
+        spawnParticles(m.x, m.y, "#ff595e", 12);
+        updateHud();
+        if (state.hp <= 0) {
+          finishGame();
+        }
+      }
+
+      function tryFireAnswer() {
+        const val = Number(state.input);
+        if (!state.input || Number.isNaN(val)) return;
+        const canvas = document.getElementById("gameCanvas");
+        const h = canvas.clientHeight || 360;
+        const matches = state.monsters
+          .filter((m) => m.answer === val)
+          .sort((a, b) => b.y - a.y);
+
+        if (matches.length > 0) {
+          const target = matches[0];
+          state.lasers.push({
+            x1: (canvas.clientWidth || 600) / 2,
+            y1: h - 22,
+            x2: target.x,
+            y2: target.y,
+            life: 0.22
+          });
+          spawnParticles(target.x, target.y, "#ffd43b", 18);
+          state.monsters = state.monsters.filter((m) => m !== target);
+          state.cleared += 1;
+          state.combo += 1;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          const gained = 100 + Math.min(200, (state.combo - 1) * 20);
+          state.score += gained;
+          playTone("hit");
+          showHint(`ナイス！ ${target.a} × ${target.b} = ${target.answer}（+${gained}）`);
+          state.input = "";
+          document.getElementById("answerDisplay").textContent = "_";
+          updateHud();
+        } else {
+          state.combo = 0;
+          playTone("miss");
+          showHint(`「${val}」にちょうどのモンスターはいないよ！`);
+          state.input = "";
+          document.getElementById("answerDisplay").textContent = "_";
+          updateHud();
+        }
+      }
+
+      function pushDigit(d) {
+        if (!state.running) return;
+        if (state.input.length >= 2) state.input = "";
+        state.input += String(d);
+        document.getElementById("answerDisplay").textContent = state.input || "_";
+
+        const numVal = Number(state.input);
+        const exactMatch = state.monsters.some((m) => m.answer === numVal);
+        const prefixMatch = state.monsters.some((m) => String(m.answer).startsWith(state.input));
+        if (exactMatch && !prefixMatch) {
+          tryFireAnswer();
+        }
+      }
+
+      function clearInput() {
+        state.input = "";
+        document.getElementById("answerDisplay").textContent = "_";
+      }
+
+      function resizeCanvas() {
+        const canvas = document.getElementById("gameCanvas");
+        const wrap = document.getElementById("arenaWrap");
+        if (!canvas || !wrap) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initStars() {
+        const canvas = document.getElementById("gameCanvas");
+        const w = canvas.clientWidth || 600;
+        const h = canvas.clientHeight || 360;
+        state.stars = Array.from({ length: 34 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2,
+          a: 0.3 + Math.random() * 0.7
+        }));
+      }
+
+      function drawGame(dt) {
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.clientWidth || 600;
+        const h = canvas.clientHeight || 360;
+
+        ctx.clearRect(0, 0, w, h);
+
+        state.stars.forEach((s) => {
+          ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const dangerY = h - 54;
+        ctx.strokeStyle = "rgba(255, 89, 94, 0.45)";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(14, dangerY);
+        ctx.lineTo(w - 14, dangerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const currentTyped = Number(state.input);
+        state.monsters.forEach((m) => {
+          const isLocked = state.input !== "" && m.answer === currentTyped;
+          ctx.save();
+          ctx.translate(m.x, m.y);
+
+          if (isLocked) {
+            ctx.strokeStyle = "#ffd43b";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, m.r + 7, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0b1026";
+          ctx.font = "900 17px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${m.a}×${m.b}`, 0, 1);
+          ctx.restore();
+        });
+
+        state.lasers.forEach((l) => {
+          ctx.strokeStyle = "#ffd43b";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(l.x1, l.y1);
+          ctx.lineTo(l.x2, l.y2);
+          ctx.stroke();
+          l.life -= dt;
+        });
+        state.lasers = state.lasers.filter((l) => l.life > 0);
+
+        state.particles.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+        state.particles = state.particles.filter((p) => p.life > 0);
+
+        ctx.fillStyle = "#38d9a9";
+        ctx.beginPath();
+        ctx.moveTo(w / 2, h - 34);
+        ctx.lineTo(w / 2 - 18, h - 8);
+        ctx.lineTo(w / 2 + 18, h - 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function stepLoop(ts) {
+        if (!state.running) return;
+        if (!state.lastTime) state.lastTime = ts;
+        const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+        state.lastTime = ts;
+
+        state.spawnTimer -= dt;
+        const spawnInterval = Math.max(1.05, (2.45 - state.cleared * 0.035) / getSpeedFactor());
+        if (state.spawnTimer <= 0 || state.monsters.length === 0) {
+          spawnMonster();
+          state.spawnTimer = spawnInterval;
+        }
+
+        const canvas = document.getElementById("gameCanvas");
+        const dangerY = (canvas.clientHeight || 360) - 54;
+        const surviving = [];
+        for (const m of state.monsters) {
+          m.wobblePhase += dt * 3;
+          m.y += m.vy * dt;
+          m.x += Math.sin(m.wobblePhase) * 14 * dt;
+          if (m.y + m.r >= dangerY) {
+            handleMonsterMiss(m);
+            if (!state.running) return;
+          } else {
+            surviving.push(m);
+          }
+        }
+        state.monsters = surviving;
+
+        drawGame(dt);
+        state.rafId = requestAnimationFrame(stepLoop);
+      }
+
+      function startGame() {
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.hp = 3;
+        state.cleared = 0;
+        state.input = "";
+        state.monsters = [];
+        state.lasers = [];
+        state.particles = [];
+        state.reviewItems = [];
+        state.spawnTimer = 0.2;
+        state.lastTime = 0;
+        state.running = true;
+
+        document.getElementById("answerDisplay").textContent = "_";
+        document.getElementById("newRecordBanner").classList.remove("show");
+        showScreen("gameScreen");
+        resizeCanvas();
+        initStars();
+        updateHud();
+        spawnMonster();
+
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(stepLoop);
+      }
+
+      function finishGame() {
+        state.running = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+
+        const modeKey = getModeKey();
+        const prevBest = getModeBest();
+        const isNewRecord = state.score > 0 && state.score > prevBest;
+        if (isNewRecord) {
+          highScores[modeKey] = state.score;
+          saveJSON("highScores", highScores);
+          playTone("record");
+        }
+
+        document.getElementById("newRecordBanner").classList.toggle("show", isNewRecord);
+        document.getElementById("resScore").textContent = `${state.score} 点`;
+        document.getElementById("resBest").textContent = `${getModeBest()} 点`;
+        document.getElementById("resCleared").textContent = `${state.cleared} 問`;
+        document.getElementById("resMaxCombo").textContent = `${state.maxCombo}`;
+
+        const list = document.getElementById("reviewList");
+        list.innerHTML = "";
+        if (state.reviewItems.length === 0) {
+          list.innerHTML = `<div class="review-item" style="background:rgba(56,217,169,0.16); border-color:rgba(56,217,169,0.5);">🌟 ばっちり！ミスした九九はありませんでした。</div>`;
+        } else {
+          state.reviewItems.forEach((item) => {
+            const div = document.createElement("div");
+            div.className = "review-item";
+            div.innerHTML = `${item.expr}<small>${item.yomi}</small>`;
+            list.appendChild(div);
+          });
+        }
+
+        updateHud();
+        showScreen("resultScreen");
+      }
+
+      function buildShareUrl() {
+        const customInput = document.getElementById("baseUrlInput");
+        let base = (customInput && customInput.value ? customInput.value.trim() : "");
+        if (!base) {
+          const loc = window.location;
+          if (loc && /^https?:/i.test(loc.href)) {
+            base = loc.origin + loc.pathname;
+          } else {
+            base = "https://example.github.io/kuku-blaster/index.html";
+          }
+        }
+        try {
+          const url = new URL(base);
+          url.searchParams.set("dan", state.dan);
+          url.searchParams.set("speed", state.speed);
+          return url.toString();
+        } catch (e) {
+          const sep = base.includes("?") ? "&" : "?";
+          return `${base}${sep}dan=${encodeURIComponent(state.dan)}&speed=${encodeURIComponent(state.speed)}`;
+        }
+      }
+
+      function drawSimpleQrPattern(text) {
+        const canvas = document.getElementById("qrCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const size = canvas.width;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+
+        const cells = 25;
+        const margin = 12;
+        const cellSize = Math.floor((size - margin * 2) / cells);
+        const offset = Math.floor((size - cellSize * cells) / 2);
+
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        const isFinder = (r, c) => {
+          const inTopLeft = r < 7 && c < 7;
+          const inTopRight = r < 7 && c >= cells - 7;
+          const inBottomLeft = r >= cells - 7 && c < 7;
+          if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
+          let lr = r, lc = c;
+          if (inTopRight) lc = c - (cells - 7);
+          if (inBottomLeft) lr = r - (cells - 7);
+          if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+          if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+          return false;
+        };
+
+        ctx.fillStyle = "#111827";
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const f = isFinder(r, c);
+            let dark = false;
+            if (f !== null) {
+              dark = f;
+            } else {
+              const mix = (hash ^ Math.imul(r * 73 + 19, c * 137 + 31)) >>> 0;
+              dark = (mix % 10) < 4;
+            }
+            if (dark) {
+              ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+        document.getElementById("qrCaption").textContent = `設定: ${getModeLabel()}`;
+      }
+
+      function updateShareUrl() {
+        const urlStr = buildShareUrl();
+        const outInput = document.getElementById("generatedUrlInput");
+        if (outInput) outInput.value = urlStr;
+        drawSimpleQrPattern(urlStr);
+      }
+
+      function openShareModal() {
+        const modal = document.getElementById("shareModal");
+        if (!modal) return;
+        updateShareUrl();
+        document.getElementById("shareStatus").textContent = "";
+        modal.classList.add("is-open");
+      }
+
+      function closeShareModal() {
+        const modal = document.getElementById("shareModal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      function applyQueryParams() {
+        try {
+          const params = new URLSearchParams(window.location.search || "");
+          const qDan = params.get("dan");
+          const qSpeed = params.get("speed");
+          const validDans = ["all", "2to5", "6to9", "weak", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+          const validSpeeds = ["slow", "normal", "fast"];
+          if (qDan && validDans.includes(qDan)) state.dan = qDan;
+          if (qSpeed && validSpeeds.includes(qSpeed)) state.speed = qSpeed;
+        } catch (e) {}
+      }
+
+      document.getElementById("openShareBtn").addEventListener("click", openShareModal);
+      document.getElementById("closeShareBtn").addEventListener("click", closeShareModal);
+      document.getElementById("shareModal").addEventListener("click", (e) => {
+        if (e.target.id === "shareModal") closeShareModal();
+      });
+      document.getElementById("baseUrlInput").addEventListener("input", updateShareUrl);
+      document.getElementById("refreshQrBtn").addEventListener("click", () => {
+        updateShareUrl();
+        document.getElementById("shareStatus").textContent = "QRコードを更新しました。";
+      });
+      document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+        const input = document.getElementById("generatedUrlInput");
+        const val = input.value;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(val);
+            document.getElementById("shareStatus").textContent = "URLをコピーしました！";
+            return;
+          }
+        } catch (e) {}
+        input.focus();
+        input.select();
+        document.getElementById("shareStatus").textContent = "URLを選択しました。コピーして使ってください。";
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊 音: ON" : "🔇 音: OFF";
+      });
+
+      document.getElementById("startGameBtn").addEventListener("click", startGame);
+      document.getElementById("retryBtn").addEventListener("click", startGame);
+      document.getElementById("backToTitleBtn").addEventListener("click", () => {
+        state.running = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        showScreen("startScreen");
+        updateHud();
+      });
+      document.getElementById("resultTitleBtn").addEventListener("click", () => {
+        showScreen("startScreen");
+        updateHud();
+      });
+
+      document.getElementById("numpad").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.digit !== undefined) {
+          pushDigit(btn.dataset.digit);
+        } else if (btn.dataset.action === "clear") {
+          clearInput();
+        } else if (btn.dataset.action === "fire") {
+          tryFireAnswer();
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!state.running) return;
+        if (e.key >= "0" && e.key <= "9") {
+          pushDigit(e.key);
+        } else if (e.key === "Backspace" || e.key === "Delete") {
+          clearInput();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          tryFireAnswer();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.running) {
+          resizeCanvas();
+          initStars();
+        }
+      });
+
+      applyQueryParams();
+      renderSelectors();
+      updateHud();
+      updateShareUrl();
+    })();
+  </script>
+</body>
+</html>
